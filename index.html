@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>APavan_Disposição de Nervuras na Laje</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #161b27;
+    --border: #1e2a3a;
+    --accent: #00c9a7;
+    --accent2: #0097ff;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --warn: #f59e0b;
+    --rib: #2563eb;
+    --slab: #1e3a5f;
+    --flange: #0e7490;
+    --label: #94a3b8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Courier New', Courier, monospace;
+    min-height: 100vh;
+    padding: 28px 16px;
+  }
+
+  .container { max-width: 700px; margin: 0 auto; }
+
+  /* HEADER */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .header-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .header h1 {
+    font-size: 20px; font-weight: 900;
+    letter-spacing: 0.04em; color: var(--text);
+  }
+  .header .subtitle {
+    font-size: 11px; color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .header .desc {
+    font-size: 12px; color: var(--muted);
+    line-height: 1.7; margin-top: 6px;
+  }
+
+  /* DIRECTION TABS */
+  .dir-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .dir-btn {
+    padding: 7px 22px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #11192a;
+    color: var(--muted);
+    font-family: 'Courier New', monospace;
+    font-weight: 700; font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .dir-btn.active {
+    border-color: var(--accent);
+    background: #0e2a1f;
+    color: var(--accent);
+  }
+  .dir-btn:hover { opacity: 0.85; }
+
+  /* INPUT PANEL */
+  .input-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  .panel-label {
+    font-size: 11px; color: var(--muted);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 12px; color: var(--label);
+    letter-spacing: 0.04em; display: flex;
+    align-items: center; gap: 5px;
+  }
+  .field label .unit { color: var(--muted); font-size: 11px; }
+  .field label .tip {
+    color: var(--accent); font-size: 10px;
+    background: #0e2a1f; padding: 1px 5px;
+    border-radius: 4px; cursor: help;
+  }
+  .field input {
+    background: #0a0e18;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 9px 12px;
+    font-size: 15px;
+    font-family: 'Courier New', monospace;
+    outline: none; width: 100%;
+    transition: border-color 0.2s;
+  }
+  .field input:focus { border-color: var(--accent); }
+
+  /* ── ACRÉSCIMO: badge de dimensões da laje ── */
+  .slab-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #0a0e18;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    color: var(--label);
+  }
+  .slab-badge .slab-icon { font-size: 18px; }
+  .slab-badge .slab-dims { color: var(--warn); font-weight: 700; font-size: 13px; }
+  .slab-badge .slab-dir  { color: var(--muted); font-size: 11px; }
+
+  .calc-btn {
+    margin-top: 18px; width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 8px;
+    color: #000; font-weight: 900;
+    font-size: 14px; font-family: 'Courier New', monospace;
+    letter-spacing: 0.1em; cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .calc-btn:hover { opacity: 0.85; }
+
+  /* INTERMEDIATE INFO */
+  .info-bar {
+    background: #11192a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    display: flex; align-items: center;
+    gap: 16px; flex-wrap: wrap;
+    font-size: 12px;
+  }
+  .info-bar .lbl { color: var(--muted); }
+  .info-bar .formula { color: var(--warn); font-weight: 700; }
+  .info-bar .result { color: var(--text); }
+  .info-bar .badge {
+    background: #0e2a1f; color: var(--accent);
+    font-size: 11px; padding: 3px 8px;
+    border-radius: 4px; border: 1px solid var(--accent);
+  }
+
+  /* OPTION PANELS */
+  .option-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .option-panel.op1 { border-top: 3px solid var(--accent); }
+  .option-panel.op2 { border-top: 3px solid var(--accent2); }
+  .option-panel.op3 { border-top: 3px solid var(--warn); }
+
+  .op-header {
+    display: flex; align-items: center;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .op-badge {
+    width: 28px; height: 28px;
+    border-radius: 50%; display: flex;
+    align-items: center; justify-content: center;
+    font-weight: 900; font-size: 13px; color: #000;
+    flex-shrink: 0;
+  }
+  .op1 .op-badge { background: var(--accent); }
+  .op2 .op-badge { background: var(--accent2); }
+  .op3 .op-badge { background: var(--warn); }
+  .op-title { color: var(--text); font-weight: 600; font-size: 14px; }
+
+  canvas.diagram {
+    width: 100%; border-radius: 6px;
+    background: #0a0e18;
+    border: 1px solid var(--border);
+    display: block;
+    margin-bottom: 14px;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .result-block {
+    background: #11192a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 8px;
+  }
+  .result-block.highlight {
+    background: #0e2a1f;
+    border-color: var(--accent);
+  }
+  .result-block .rl { color: var(--label); font-size: 12px; }
+  .result-block .rv {
+    color: var(--text); font-weight: 700;
+    font-size: 15px;
+  }
+  .result-block.highlight .rv { color: var(--accent); }
+  .result-block .ru { color: var(--muted); font-size: 11px; margin-left: 3px; }
+
+  /* SUMMARY TABLE */
+  .summary {
+    background: #0a0e18;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-top: 24px;
+  }
+  .summary table {
+    width: 100%; border-collapse: collapse;
+    font-size: 12px;
+  }
+  .summary th {
+    text-align: left; color: var(--muted);
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .summary td { padding: 7px 8px; }
+  .summary td.td-opt { color: var(--text); font-weight: 700; }
+  .summary td.td-n { color: var(--accent); font-weight: 700; }
+  .summary td.td-param { color: var(--label); }
+  .summary td.td-val { color: var(--warn); }
+  .summary td.td-ok-yes { color: var(--accent); }
+  .summary td.td-ok-no { color: #ef4444; }
+
+  /* HIDDEN */
+  .results-section { display: none; }
+  .results-section.visible { display: block; }
+
+  /* ── ACRÉSCIMO: oculta grupo de inputs inativo ── */
+  .inputs-group { display: none; }
+  .inputs-group.active { display: block; }
+
+  @media (max-width: 500px) {
+    .input-grid { grid-template-columns: 1fr 1fr; }
+    .result-grid { grid-template-columns: 1fr; }
+    .info-bar { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="header-icon">⊞</div>
+      <div>
+        <h1>APavan_DISPOSIÇÃO DE NERVURAS</h1>
+        <div class="subtitle">LAJE NERVURADA — ANÁLISE DAS 3 OPÇÕES</div>
+      </div>
+    </div>
+    <p class="desc">
+      Calcula automaticamente a disposição das nervuras pelo método das 3 opções (NBR 6118).
+      Determina o número de nervuras e as dimensões das abas/espaçamentos extremos.
+    </p>
+  </div>
+
+  <!-- DIRECTION TABS -->
+  <div class="dir-tabs">
+    <button class="dir-btn active" onclick="setDir('Y')" id="btn-Y">Direção Y</button>
+    <button class="dir-btn" onclick="setDir('X')" id="btn-X">Direção X</button>
+  </div>
+
+  <!-- INPUT PANEL -->
+  <div class="input-panel">
+    <div class="panel-label" id="dir-label">▸ Parâmetros de entrada — Direção Y</div>
+
+    <!-- ── ACRÉSCIMO: badge com dimensões da laje ── -->
+    <div class="slab-badge">
+      <span class="slab-icon">▦</span>
+      <span>Laje retangular:</span>
+      <span class="slab-dims" id="slab-dims-badge">Ly = 800 cm &nbsp;×&nbsp; Lx = 1000 cm</span>
+      <span class="slab-dir" id="slab-dir-badge">&nbsp;— analisando direção Y</span>
+    </div>
+
+    <!-- ── ACRÉSCIMO: grupo de inputs da Direção Y (ativo por padrão) ── -->
+    <div class="inputs-group active" id="inputs-Y">
+      <div class="input-grid">
+        <div class="field">
+          <label for="Y-Lo">
+            Lₒ — Vão livre
+            <span class="unit">[cm]</span>
+            <span class="tip" title="Vão livre da laje na direção Y">?</span>
+          </label>
+          <input type="number" id="Y-Lo" value="800" min="0" step="1"
+                 oninput="atualizarBadge()" />
+        </div>
+        <div class="field">
+          <label for="Y-bw">
+            bw — Largura rib.
+            <span class="unit">[cm]</span>
+            <span class="tip" title="Largura da nervura (alma)">?</span>
+          </label>
+          <input type="number" id="Y-bw" value="10" min="0" step="1" />
+        </div>
+        <div class="field">
+          <label for="Y-lo">
+            lₒ — Esp. livre
+            <span class="unit">[cm]</span>
+            <span class="tip" title="Espaçamento livre entre nervuras">?</span>
+          </label>
+          <input type="number" id="Y-lo" value="50" min="0" step="1" />
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ACRÉSCIMO: grupo de inputs da Direção X (oculto por padrão) ── -->
+    <div class="inputs-group" id="inputs-X">
+      <div class="input-grid">
+        <div class="field">
+          <label for="X-Lo">
+            Lₒ — Vão livre
+            <span class="unit">[cm]</span>
+            <span class="tip" title="Vão livre da laje na direção X">?</span>
+          </label>
+          <input type="number" id="X-Lo" value="1000" min="0" step="1"
+                 oninput="atualizarBadge()" />
+        </div>
+        <div class="field">
+          <label for="X-bw">
+            bw — Largura rib.
+            <span class="unit">[cm]</span>
+            <span class="tip" title="Largura da nervura (alma)">?</span>
+          </label>
+          <input type="number" id="X-bw" value="10" min="0" step="1" />
+        </div>
+        <div class="field">
+          <label for="X-lo">
+            lₒ — Esp. livre
+            <span class="unit">[cm]</span>
+            <span class="tip" title="Espaçamento livre entre nervuras">?</span>
+          </label>
+          <input type="number" id="X-lo" value="50" min="0" step="1" />
+        </div>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calcular()">▶ CALCULAR DISPOSIÇÃO</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-section" id="results">
+
+    <!-- Intermediate info -->
+    <div class="info-bar" id="info-bar"></div>
+
+    <!-- Option 1 -->
+    <div class="option-panel op1">
+      <div class="op-header">
+        <div class="op-badge">1</div>
+        <div class="op-title">Espaçamento uniforme + abas laterais (a)</div>
+      </div>
+      <canvas class="diagram" id="canvas1" height="90"></canvas>
+      <div class="result-grid" id="results1"></div>
+    </div>
+
+    <!-- Option 2 -->
+    <div class="option-panel op2">
+      <div class="op-header">
+        <div class="op-badge">2</div>
+        <div class="op-title">Espaço menor em uma extremidade (c)</div>
+      </div>
+      <canvas class="diagram" id="canvas2" height="90"></canvas>
+      <div class="result-grid" id="results2"></div>
+    </div>
+
+    <!-- Option 3 -->
+    <div class="option-panel op3">
+      <div class="op-header">
+        <div class="op-badge">3</div>
+        <div class="op-title">Espaços menores em ambas extremidades (d)</div>
+      </div>
+      <canvas class="diagram" id="canvas3" height="90"></canvas>
+      <div class="result-grid" id="results3"></div>
+    </div>
+
+    <!-- Summary table -->
+    <div class="summary">
+      <div class="panel-label" id="summary-label">▸ RESUMO — DIREÇÃO Y</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Opção</th>
+            <th>n</th>
+            <th>Parâmetro adicional</th>
+            <th>Valor</th>
+            <th>Válido</th>
+          </tr>
+        </thead>
+        <tbody id="summary-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    DISPOSIÇÃO DE NERVURAS • LAJE NERVURADA • NBR 6118 • EQ. 4.4.1 – 4.4.5
+  </div>
+</div>
+
+<script>
+  let currentDir = 'Y';
+
+  function setDir(dir) {
+    currentDir = dir;
+    document.querySelectorAll('.dir-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('btn-' + dir).classList.add('active');
+    document.getElementById('dir-label').textContent = '▸ Parâmetros de entrada — Direção ' + dir;
+
+    // ── ACRÉSCIMO: alterna o grupo de inputs visível ──
+    document.querySelectorAll('.inputs-group').forEach(g => g.classList.remove('active'));
+    document.getElementById('inputs-' + dir).classList.add('active');
+
+    // ── ACRÉSCIMO: atualiza o badge de dimensões ──
+    atualizarBadge();
+  }
+
+  // ── ACRÉSCIMO: atualiza badge com Ly × Lx ao digitar ou trocar aba ──
+  function atualizarBadge() {
+    const Ly = document.getElementById('Y-Lo').value || '—';
+    const Lx = document.getElementById('X-Lo').value || '—';
+    document.getElementById('slab-dims-badge').textContent =
+      'Ly = ' + Ly + ' cm \u00a0×\u00a0 Lx = ' + Lx + ' cm';
+    document.getElementById('slab-dir-badge').textContent =
+      '\u00a0— analisando direção ' + currentDir;
+  }
+
+  function calcular() {
+    // ── ACRÉSCIMO: lê do grupo de inputs ativo (Y ou X) ──
+    const Lo = parseFloat(document.getElementById(currentDir + '-Lo').value);
+    const bw = parseFloat(document.getElementById(currentDir + '-bw').value);
+    const lo = parseFloat(document.getElementById(currentDir + '-lo').value);
+
+    if (!Lo || !bw || !lo || Lo <= 0 || bw <= 0 || lo <= 0) {
+      alert('Por favor, preencha todos os campos com valores positivos.');
+      return;
+    }
+
+    // Base calc (eq. 4.4.2)
+    const nRaw = (Lo - lo) / (bw + lo);
+
+    // Opção 1: n = floor(nRaw)
+    const n1 = Math.floor(nRaw);
+    const a = (Lo - n1 * bw - (n1 + 1) * lo) / 2;
+
+    // Opção 2: n = ceil(nRaw)
+    const n2 = Math.ceil(nRaw);
+    const c = Lo - n2 * (bw + lo);
+
+    // Opção 3: n = ceil(nRaw) + 1 (segundo inteiro imediatamente superior)
+    const n3 = Math.ceil(nRaw) + 1;
+    const d = (Lo - n3 * bw - (n3 - 1) * lo) / 2;
+
+    const calc = { Lo, bw, lo, nRaw, n1, a, n2, c, n3, d };
+
+    renderInfoBar(calc);
+    renderOption1(calc);
+    renderOption2(calc);
+    renderOption3(calc);
+    renderSummary(calc);
+
+    document.getElementById('results').classList.add('visible');
+    document.getElementById('summary-label').textContent =
+      '▸ RESUMO — DIREÇÃO ' + currentDir;
+  }
+
+  /* ── INFO BAR ─────────────────────────────────────────────── */
+  function renderInfoBar(c) {
+    const isInt = Number.isInteger(c.nRaw);
+    let html = `
+      <span class="lbl">Cálculo inicial (eq. 4.4.2):</span>
+      <span class="formula">
+        n = (Lₒ − lₒ) / (bw + lₒ) =
+        (${c.Lo} − ${c.lo}) / (${c.bw} + ${c.lo})
+        = <span class="result">${c.nRaw.toFixed(2)}</span>
+      </span>`;
+    if (isInt) {
+      html += `<span class="badge">✓ Número inteiro — sem resíduos</span>`;
+    }
+    document.getElementById('info-bar').innerHTML = html;
+  }
+
+  /* ── RESULT BLOCKS ────────────────────────────────────────── */
+  function resultBlock(label, value, unit, highlight) {
+    return `
+      <div class="result-block ${highlight ? 'highlight' : ''}">
+        <span class="rl">${label}</span>
+        <span class="rv">${value}${unit ? `<span class="ru">${unit}</span>` : ''}</span>
+      </div>`;
+  }
+
+  /* ── OPÇÃO 1 ──────────────────────────────────────────────── */
+  function renderOption1(c) {
+    const verify = (c.n1 * c.bw + (c.n1 + 1) * c.lo + 2 * c.a).toFixed(1);
+    const ok = c.a >= 0;
+    document.getElementById('results1').innerHTML =
+      resultBlock('n (adotado)', c.n1, '', true) +
+      resultBlock('a — aba lateral', c.a.toFixed(2), 'cm', c.a > 0) +
+      resultBlock('Verificação', ok ? '✓ OK' : '✗ Inválido', '', false) +
+      resultBlock('Espaço coberto', verify, 'cm', false);
+    drawDiagram('canvas1', 1, c.n1, c.bw, c.lo, c.Lo, c.a, 0, 0);
+  }
+
+  /* ── OPÇÃO 2 ──────────────────────────────────────────────── */
+  function renderOption2(c) {
+    const verify = (c.n2 * (c.bw + c.lo) + c.c).toFixed(1);
+    const ok = c.c >= 0 && c.c < c.lo;
+    document.getElementById('results2').innerHTML =
+      resultBlock('n (adotado)', c.n2, '', true) +
+      resultBlock('c — extremidade', c.c.toFixed(2), 'cm', c.c > 0) +
+      resultBlock('c < lₒ ?', ok ? `✓ ${c.c.toFixed(1)} < ${c.lo}` : `✗ c ≥ lₒ`, '', false) +
+      resultBlock('Espaço coberto', verify, 'cm', false);
+    drawDiagram('canvas2', 2, c.n2, c.bw, c.lo, c.Lo, 0, c.c, 0);
+  }
+
+  /* ── OPÇÃO 3 ──────────────────────────────────────────────── */
+  function renderOption3(c) {
+    const verify = (c.n3 * c.bw + (c.n3 - 1) * c.lo + 2 * c.d).toFixed(1);
+    const ok = c.d >= 0 && c.d < c.lo;
+    document.getElementById('results3').innerHTML =
+      resultBlock('n (adotado)', c.n3, '', true) +
+      resultBlock('d — extremidades', c.d.toFixed(2), 'cm', c.d > 0) +
+      resultBlock('d < lₒ ?', ok ? `✓ ${c.d.toFixed(1)} < ${c.lo}` : `✗ d ≥ lₒ`, '', false) +
+      resultBlock('Espaço coberto', verify, 'cm', false);
+    drawDiagram('canvas3', 3, c.n3, c.bw, c.lo, c.Lo, 0, 0, c.d);
+  }
+
+  /* ── SUMMARY TABLE ────────────────────────────────────────── */
+  function renderSummary(c) {
+    const rows = [
+      { opt: 1, n: c.n1, param: 'a (aba lateral)',       val: c.a.toFixed(2), ok: c.a >= 0 },
+      { opt: 2, n: c.n2, param: 'c (uma extremidade)',   val: c.c.toFixed(2), ok: c.c >= 0 && c.c < c.lo },
+      { opt: 3, n: c.n3, param: 'd (duas extremidades)', val: c.d.toFixed(2), ok: c.d >= 0 && c.d < c.lo },
+    ];
+    document.getElementById('summary-body').innerHTML = rows.map(r => `
+      <tr>
+        <td class="td-opt">Opção ${r.opt}</td>
+        <td class="td-n">${r.n}</td>
+        <td class="td-param">${r.param}</td>
+        <td class="td-val">${r.val} cm</td>
+        <td class="${r.ok ? 'td-ok-yes' : 'td-ok-no'}">${r.ok ? '✓' : '✗'}</td>
+      </tr>`).join('');
+  }
+
+  /* ── CANVAS DIAGRAM ───────────────────────────────────────── */
+  function drawDiagram(id, option, n, bw, lo, Lo, a, c, d) {
+    const canvas = document.getElementById(id);
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = Math.max(rect.width, 400);
+    canvas.width  = cssW * dpr;
+    canvas.height = 90  * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const W = cssW, H = 90;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const margin = 30;
+    const drawW = W - 2 * margin;
+    const scale = drawW / Lo;
+
+    const slabH = 18, ribH = 36, topY = 10;
+
+    /* laje (tampa) */
+    ctx.fillStyle = '#1e3a5f';
+    ctx.strokeStyle = '#00c9a7';
+    ctx.lineWidth = 1;
+    ctx.fillRect(margin, topY, drawW, slabH);
+    ctx.strokeRect(margin, topY, drawW, slabH);
+
+    /* posições das nervuras */
+    let positions = [];
+    if (option === 1) {
+      let x = a;
+      for (let i = 0; i < n; i++) { positions.push(x); x += bw + lo; }
+    } else if (option === 2) {
+      let x = lo;
+      for (let i = 0; i < n; i++) { positions.push(x); x += bw + lo; }
+    } else {
+      let x = d;
+      for (let i = 0; i < n; i++) { positions.push(x); x += bw + lo; }
+    }
+
+    /* nervuras */
+    positions.forEach(xPos => {
+      const px = margin + xPos * scale;
+      const pw = bw * scale;
+      ctx.fillStyle = '#2563eb';
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 1;
+      ctx.fillRect(px, topY + slabH, pw, ribH);
+      ctx.strokeRect(px, topY + slabH, pw, ribH);
+    });
+
+    /* abas laterais (opção 1) */
+    if (option === 1 && a > 0) {
+      ctx.fillStyle = '#0e7490';
+      ctx.globalAlpha = 0.55;
+      ctx.fillRect(margin, topY + slabH, a * scale, ribH);
+      ctx.fillRect(margin + (Lo - a) * scale, topY + slabH, a * scale, ribH);
+      ctx.globalAlpha = 1;
+    }
+
+    /* linha de cota */
+    const dimY = topY + slabH + ribH + 13;
+    ctx.strokeStyle = '#00c9a7';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(margin, dimY); ctx.lineTo(margin + drawW, dimY); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const arr = 5;
+    ctx.fillStyle = '#00c9a7';
+    [[margin, 1], [margin + drawW, -1]].forEach(([x, dir]) => {
+      ctx.beginPath();
+      ctx.moveTo(x, dimY);
+      ctx.lineTo(x + dir * arr, dimY - arr / 2);
+      ctx.lineTo(x + dir * arr, dimY + arr / 2);
+      ctx.closePath(); ctx.fill();
+    });
+
+    ctx.fillStyle = '#00c9a7';
+    ctx.font = `bold 10px 'Courier New', monospace`;
+    ctx.textAlign = 'center';
+    ctx.fillText(`Lo = ${Lo} cm`, margin + drawW / 2, dimY + 12);
+
+    /* rótulos das dimensões */
+    ctx.font = `9px 'Courier New', monospace`;
+    ctx.fillStyle = '#f59e0b';
+    const midRib = topY + slabH + ribH / 2;
+
+    if (option === 1 && a > 0) {
+      ctx.fillText('a', margin + (a / 2) * scale, midRib);
+      ctx.fillText('a', margin + (Lo - a / 2) * scale, midRib);
+    }
+    if (option === 2 && c > 0) {
+      ctx.fillText('c', margin + (Lo - c / 2) * scale, midRib);
+    }
+    if (option === 3 && d > 0) {
+      ctx.fillText('d', margin + (d / 2) * scale, midRib);
+      ctx.fillText('d', margin + (Lo - d / 2) * scale, midRib);
+    }
+
+    /* nº de nervuras */
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = `10px 'Courier New', monospace`;
+    ctx.textAlign = 'left';
+    ctx.fillText(`n = ${n} nervuras`, margin + 4, topY + 9);
+  }
+
+  /* re-desenha ao redimensionar */
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (document.getElementById('results').classList.contains('visible')) calcular();
+    }, 150);
+  });
+</script>
+</body>
+</html>
+<footer style="position:fixed; bottom:0; width:100%; text-align:center; padding:10px; background:#f1f1f1; font-size:13px;">
+© 2026 Ademilton Pavan - Todos os direitos reservados.
